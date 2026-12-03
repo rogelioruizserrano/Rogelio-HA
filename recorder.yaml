@@ -338,3 +338,5 @@ include:
 
     - sensor.videoportero_call_state
     - sensor.frontal_escalera_call_state
+
+    - light.led_salon

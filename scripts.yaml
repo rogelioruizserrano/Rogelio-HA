@@ -255,6 +255,9 @@ jarvis_hablar:
     en_silencio: '{{ today_at(silencio_inicio) <= now() < today_at(silencio_fin) }}'
   sequence:
   - condition: template
+    value_template: "{{ is_state('input_boolean.notificaciones_de_voz', 'on')\n   or
+      tono_final == 'urgente' }}"
+  - condition: template
     value_template: '{{ not (solo_de_dia | default(false)) or en_horario }}'
   - condition: template
     value_template: '{{ not en_silencio or tono_final == ''urgente'' }}'

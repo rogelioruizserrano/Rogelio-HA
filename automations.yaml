@@ -3810,10 +3810,16 @@
   - trigger: state
     entity_id:
     - event.pulsadores_entrada_1
-    attribute: event_type
-    from:
-    - single_push
-  conditions: []
+    not_from:
+    - unavailable
+    - unknown
+    not_to:
+    - unavailable
+    - unknown
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.to_state.attributes.event_type == ''single_push''
+      }}'
   actions:
   - action: light.toggle
     metadata: {}
@@ -3831,6 +3837,12 @@
   triggers:
   - trigger: state
     entity_id: event.pulsadores_entrada_2
+    not_from:
+    - unavailable
+    - unknown
+    not_to:
+    - unavailable
+    - unknown
   conditions:
   - condition: template
     value_template: '{{ trigger.to_state.attributes.event_type == ''single_push''
@@ -3869,7 +3881,7 @@
     maximo: 100
     subiendo: '{{ is_state(''input_boolean.led_salon_subiendo'',''on'') }}'
     actual: '{{ states(''input_number.led_salon_nivel'') | int(maximo) }}'
-    objetivo: '{% if subiendo %}{{ [actual + paso, maximo] | min }} {% else %}{{ [actual
+    objetivo: '{% if subiendo %}{{ [actual + paso, maximo] | min }}{% else %}{{ [actual
       - paso, minimo] | max }}{% endif %}
 
       '
@@ -3883,6 +3895,12 @@
   triggers:
   - trigger: state
     entity_id: event.pulsadores_entrada_3
+    not_from:
+    - unavailable
+    - unknown
+    not_to:
+    - unavailable
+    - unknown
   conditions:
   - condition: template
     value_template: '{{ trigger.to_state.attributes.event_type == ''single_push''
@@ -3921,7 +3939,7 @@
     maximo: 6500
     subiendo: '{{ is_state(''input_boolean.led_salon_subiendo_temp'',''on'') }}'
     actual: '{{ states(''input_number.led_salon_kelvin'') | int(minimo) }}'
-    objetivo: '{% if subiendo %}{{ [actual + paso, maximo] | min }} {% else %}{{ [actual
+    objetivo: '{% if subiendo %}{{ [actual + paso, maximo] | min }}{% else %}{{ [actual
       - paso, minimo] | max }}{% endif %}
 
       '
@@ -3934,6 +3952,12 @@
   triggers:
   - trigger: state
     entity_id: event.pulsadores_entrada_3
+    not_from:
+    - unavailable
+    - unknown
+    not_to:
+    - unavailable
+    - unknown
   conditions:
   - condition: template
     value_template: '{{ trigger.to_state.attributes.event_type == ''double_push''
@@ -3962,6 +3986,12 @@
   triggers:
   - trigger: state
     entity_id: event.pulsadores_entrada_2
+    not_from:
+    - unavailable
+    - unknown
+    not_to:
+    - unavailable
+    - unknown
   conditions:
   - condition: template
     value_template: '{{ trigger.to_state.attributes.event_type == ''double_push''
@@ -4943,7 +4973,13 @@
     from: 'on'
     to: 'off'
     id: secadora
-  conditions: []
+  conditions:
+  - condition: switch.is_on
+    target:
+      entity_id: input_boolean.notificaciones_de_voz
+    options:
+      behavior: any
+      for: 00:00:00
   actions:
   - variables:
       aparato: '{{ aparatos[trigger.id] }}'

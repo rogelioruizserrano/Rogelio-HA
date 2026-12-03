@@ -15,6 +15,7 @@
 #   binary_sensor.ventana_bano_ventana    BLU Door/Window ventana (on = abierta)
 #
 # Requiere el package jarvis_voz.yaml (script.jarvis_hablar)
+# Los avisos por voz solo suenan con input_boolean.notificaciones_de_voz = on
 #
 # Script del Shelly: id 1 -> URL /script/1/ha (ajustar si es otro)
 #
@@ -244,6 +245,10 @@ script:
               - abrir_ventana
               - ventana_o_puerta
     sequence:
+      # Avisos de voz desactivados globalmente -> no hablar
+      - condition: state
+        entity_id: input_boolean.notificaciones_de_voz
+        state: "on"
       - action: script.jarvis_hablar
         data:
           solo_de_dia: true
@@ -270,10 +275,10 @@ script:
             {%- endif -%}
           fallback: >-
             {%- if tipo == 'abrir_ventana' -%}
-            Señor, el aire acondicionado está encendido y la ventana del baño sigue
+            El aire acondicionado está encendido y la ventana del baño sigue
             cerrada. Le sugiero abrirla, a menos que pretenda climatizar la calle.
             {%- else -%}
-            Señor, la puerta y la ventana del baño están cerradas y el extractor no
+            La puerta y la ventana del baño están cerradas y el extractor no
             tiene por dónde respirar. Le recomendaría abrir una de las dos.
             {%- endif -%}
 
@@ -420,6 +425,10 @@ automation:
       ac_encendido: "{{ states('climate.casa') not in ['off', 'unavailable', 'unknown'] }}"
       tipo: "{{ 'abrir_ventana' if ac_encendido else 'ventana_o_puerta' }}"
     conditions:
+      # Avisos de voz activados
+      - condition: state
+        entity_id: input_boolean.notificaciones_de_voz
+        state: "on"
       # El extractor solo actúa en horario
       - condition: state
         entity_id: binary_sensor.extractor_bano_en_horario
