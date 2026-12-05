@@ -4859,8 +4859,8 @@
     modo_carga: keep_batteries_charged
     modo_normal: optimized_no_battery_life
     sensor_forecast: sensor.solcast_pv_forecast_forecast_remaining_today
-    umbral_alto_kwh: 35
-    umbral_bajo_kwh: 30
+    umbral_alto_kwh: 30
+    umbral_bajo_kwh: 20
     soc_moderado: 50
     histeresis: 2
     corriente_max: 100
