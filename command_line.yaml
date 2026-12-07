@@ -1,0 +1,5 @@
+- sensor:
+    name: "Bloqueos LaLiga (IPs)"
+    command: "curl -s -m 10 https://hayahora.futbol/estado/blocked-movistar.txt | grep -c ."
+    scan_interval: 300
+    unit_of_measurement: "IPs"

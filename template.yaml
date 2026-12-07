@@ -322,3 +322,7 @@
       delay_off: "00:03:00"
       availability: "{{ has_value('sensor.secadora_power') }}"
       state: "{{ states('sensor.secadora_power') | float(0) > 10 }}"
+
+
+    - name: "Bloqueos LaLiga activos"
+      state: "{{ states('sensor.bloqueos_laliga_ips') | int(0) > 0 }}"
