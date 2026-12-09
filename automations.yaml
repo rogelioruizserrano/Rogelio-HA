@@ -1,5 +1,5 @@
 - id: '1638831191343'
-  alias: Radiador cocina apagado automatico radiador cocina
+  alias: Radiador cocina apagado automatico
   description: ''
   triggers:
   - at: '23:45'
@@ -14,11 +14,12 @@
     at: 07:05:00
   conditions:
   - condition: state
-    entity_id: switch.enchufe_radiador_00_00_00_cocina_interior
-    state: 'on'
+    entity_id: switch.radiador_cocina
+    state:
+    - 'on'
   actions:
   - target:
-      entity_id: switch.enchufe_radiador_00_00_00_cocina_interior
+      entity_id: switch.radiador_cocina
     data: {}
     action: switch.turn_off
   mode: single
@@ -1444,7 +1445,7 @@
         data: {}
         target:
           entity_id:
-          - switch.enchufe_radiador_00_00_00_cocina_interior
+          - switch.radiador_cocina
           - switch.radiador_salita
       alias: Buenas noches
     - conditions:
@@ -2142,6 +2143,44 @@
     - conditions:
       - condition: and
         conditions:
+        - condition: or
+          conditions:
+          - condition: state
+            entity_id: binary_sensor.presencia_escalera_bajo_occupancy
+            state: 'on'
+            enabled: true
+          - condition: state
+            entity_id: binary_sensor.presencia_escalera_medio_occupancy
+            state: 'on'
+          - condition: state
+            entity_id: binary_sensor.presencia_escalera_puerta_raquel_occupancy
+            state: 'on'
+          - condition: state
+            entity_id: binary_sensor.presencia_escalera_puerta_yolanda_occupancy
+            state: 'on'
+          - condition: state
+            entity_id: binary_sensor.presencia_escalera_puerta_azotea_occupancy
+            state: 'on'
+          - condition: state
+            entity_id: binary_sensor.sensor_presencia_moving_target
+            state: 'on'
+          - condition: state
+            entity_id: binary_sensor.sensor_presencia_presence
+            state: 'on'
+          - condition: state
+            entity_id: binary_sensor.puerta_principal_contact
+            state: 'on'
+      sequence:
+      - action: light.turn_on
+        data: {}
+        target:
+          entity_id:
+          - light.guirnalda_raquel
+          - light.guirnalda_yolanda
+      alias: Entre el atardecer y el amanecer
+    - conditions:
+      - condition: and
+        conditions:
         - condition: state
           entity_id: binary_sensor.presencia_escalera_bajo_occupancy
           state:
@@ -2330,7 +2369,9 @@
   mode: single
 - id: '1732645045820'
   alias: Inversor GRID/OFFGRID
-  description: Gestiona cargas y avisos al perder o recuperar la red eléctrica.
+  description: Gestiona cargas y avisos al perder o recuperar la red eléctrica. Al
+    cortarse guarda qué cargas estaban encendidas y al volver la red reenciende solo
+    esas, de día y de noche.
   triggers:
   - trigger: state
     entity_id: sensor.gx_device_ac_active_input_source
@@ -2352,19 +2393,18 @@
       - condition: trigger
         id: corte
       sequence:
+      - action: scene.create
+        data:
+          scene_id: antes_corte_termos
+          snapshot_entities: '{{ siempre_encendidos }}'
+      - action: scene.create
+        data:
+          scene_id: antes_corte_red
+          snapshot_entities: '{{ desconectables }}'
       - action: switch.turn_off
+        continue_on_error: true
         target:
-          entity_id:
-          - switch.radiador_salita
-          - switch.enchufe_radiador_00_00_00_cocina_interior
-          - switch.secadora
-          - switch.lavavajillas
-          - switch.termo_50l_switch_0
-          - switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
-          - switch.rele_aire_acondicionado
-          - switch.secatoallas
-          - switch.shelly1pmg4_e4b063679ed8
-          - switch.airfryer
+          entity_id: '{{ desconectables + siempre_encendidos }}'
       - action: script.turn_on
         target:
           entity_id: script.inversor_aviso_de_red
@@ -2380,25 +2420,35 @@
       sequence:
       - if:
         - condition: template
-          value_template: '{{ noche }}'
+          value_template: '{{ hay_foto }}'
         then:
-        - action: switch.turn_on
+        - action: scene.turn_on
+          continue_on_error: true
           target:
-            entity_id:
-            - switch.termo_50l_switch_0
-            - switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
-            - switch.rele_aire_acondicionado
+            entity_id: scene.antes_corte_termos
+        - delay: 00:00:10
+        - action: scene.turn_on
+          continue_on_error: true
+          target:
+            entity_id: scene.antes_corte_red
         else:
         - action: switch.turn_on
+          continue_on_error: true
           target:
-            entity_id:
-            - switch.secadora
-            - switch.lavavajillas
-            - switch.termo_50l_switch_0
-            - switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
-            - switch.rele_aire_acondicionado
-            - switch.secatoallas
-            - switch.shelly1pmg4_e4b063679ed8
+            entity_id: '{{ siempre_encendidos }}'
+        - if:
+          - condition: template
+            value_template: '{{ not noche }}'
+          then:
+          - action: switch.turn_on
+            continue_on_error: true
+            target:
+              entity_id:
+              - switch.secadora
+              - switch.lavavajillas
+              - switch.secatoallas
+              - switch.shelly1pmg4_e4b063679ed8
+              - switch.airfryer
       - action: script.turn_on
         target:
           entity_id: script.inversor_aviso_de_red
@@ -2426,6 +2476,20 @@
     audio_ok: '{{ not vacaciones and today_at(''09:00'') <= now() < today_at(''22:00'')
       }}'
     noche: '{{ now() >= today_at(''23:00'') or now() < today_at(''06:30'') }}'
+    hay_foto: '{% set e = states.scene | map(attribute=''entity_id'') | list %} {{
+      ''scene.antes_corte_termos'' in e and ''scene.antes_corte_red'' in e }}'
+    siempre_encendidos:
+    - switch.termo_50l_switch_0
+    - switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
+    - switch.rele_aire_acondicionado
+    desconectables:
+    - switch.radiador_salita
+    - switch.enchufe_radiador_00_00_00_cocina_interior
+    - switch.secadora
+    - switch.lavavajillas
+    - switch.secatoallas
+    - switch.shelly1pmg4_e4b063679ed8
+    - switch.airfryer
 - id: '1732734535017'
   alias: Shelly button
   description: ''
@@ -2628,12 +2692,12 @@
     target:
       entity_id:
       - switch.radiador_salita
-      - switch.enchufe_radiador_00_00_00_cocina_interior
       - switch.lavavajillas
       - switch.activa_pwm_termo_50l
       - switch.activa_pwm_termo_100l
       - switch.secadora
       - switch.shelly1pmg4_e4b063679ed8
+      - switch.radiador_cocina
   - action: climate.turn_off
     metadata: {}
     data: {}
@@ -2784,8 +2848,8 @@
     data: {}
     target:
       entity_id:
-      - switch.enchufe_radiador_00_00_00_cocina_interior
       - switch.radiador_salita
+      - switch.radiador_cocina
   mode: single
 - id: '1738880690128'
   alias: Restablecer duchas
@@ -3383,7 +3447,7 @@
   - action: switch.turn_on
     metadata: {}
     target:
-      entity_id: switch.enchufe_radiador_00_00_00_cocina_interior
+      entity_id: switch.radiador_cocina
     data: {}
   mode: single
 - id: '1772791528126'
@@ -4351,8 +4415,8 @@
       previsto: "{{ [ (pendientes.get(siguiente, 0) | float(0) * factor) | int,\n
         \    minimo_previsto ] | max }}"
       red: '{{ states(''sensor.red_total'') | float(99999) }}'
-      espera_ok: '{{ now().timestamp() - (estado.get(''ts'', 0) | float(0)) > espera_min
-        * 60 }}'
+      espera_ok: "{{ now().timestamp() - (estado.get('ts', 0) | float(0))\n   > espera_min
+        * 60 }}"
   - if:
     - condition: template
       value_template: '{{ siguiente == '''' }}'
@@ -4393,12 +4457,13 @@
       continue_on_error: true
       target:
         entity_id: '{{ cargas[siguiente] }}'
-  - delay: 00:00:05
+  - wait_template: "{% if siguiente == 'aa' %}\n  {{ states('climate.casa') not in
+      ['off', 'unavailable', 'unknown'] }}\n{% else %}\n  {{ is_state(cargas[siguiente],
+      'on') }}\n{% endif %}"
+    timeout: '{{ 30 if siguiente == ''aa'' else 10 }}'
+    continue_on_timeout: true
   - variables:
-      ok: "{% if siguiente == 'aa' %}\n  {{ states('climate.casa') not in ['off',
-        'unavailable', 'unknown'] }}\n{% else %}\n  {{ is_state(cargas[siguiente],
-        'on') }}\n{% endif %}"
-  - variables:
+      ok: '{{ wait.completed }}'
       actual: '{{ states(''input_text.deslastre_cargas'') | from_json(default={})
         }}'
       restantes: "{% set ns = namespace(d={}) %} {% for k, v in actual.get('p', {}).items()\n
@@ -4418,43 +4483,40 @@
         now().timestamp() | int} | to_json }}{% endif %}'
   - if:
     - condition: template
-      value_template: '{{ not ok }}'
+      value_template: '{{ not ok and restantes | count > 0 }}'
     then:
     - action: notify.mobile_app_iphone_de_rogelio_ruiz_serrano
       data:
         title: Consumo energético
         message: No se ha podido reconectar {{ nombres[siguiente] }} ({{ cargas[siguiente]
           }}). Revísalo manualmente.
-  - if:
-    - condition: template
-      value_template: '{{ restantes | count == 0 }}'
-    then:
-    - variables:
-        lista_ok: '{% set ns = namespace(l=[]) %}{% for k in restaurados %}{% set
-          ns.l = ns.l + [nombres.get(k, k)] %}{% endfor %}{{ ns.l | join('', '') }}'
-        lista_fallo: '{% set ns = namespace(l=[]) %}{% for k in fallidos %}{% set
-          ns.l = ns.l + [nombres.get(k, k)] %}{% endfor %}{{ ns.l | join('', '') }}'
-        consumo_actual: '{{ states(''sensor.red_total'') | float(0) | round(0) | int
-          }}'
-    - action: notify.mobile_app_iphone_de_rogelio_ruiz_serrano
-      data:
-        title: Consumo energético
-        message: '{% if lista_ok %}Cargas restablecidas: {{ lista_ok }}. {% endif
-          %} {% if lista_fallo %}No se pudieron reconectar: {{ lista_fallo }}. {%
-          endif %} Consumo actual de red: {{ consumo_actual }} W.'
-    - action: script.jarvis_hablar
-      data:
-        tono: informativo
-        solo_de_dia: true
-        situacion: 'Tras el pico de consumo de antes, Jarvis ha vuelto a conectar
-          de una en una las cargas que había desconectado {%- if lista_ok %}: {{ lista_ok
-          }}{% endif %}. {% if lista_fallo %}No ha podido reconectar {{ lista_fallo
-          }}, que habrá que revisar a mano. {% endif %} El consumo de la red es ahora
-          de {{ consumo_actual }} vatios, dentro del límite.'
-        fallback: '{% if lista_fallo %}Señor, he restablecido las cargas, pero no
-          he podido reconectar {{ lista_fallo }}.{% else %}Señor, he restablecido
-          todas las cargas desconectadas. El consumo de la red está de nuevo bajo
-          control.{% endif %}'
+  - condition: template
+    value_template: '{{ restantes | count == 0 }}'
+  - variables:
+      lista_ok: '{% set ns = namespace(l=[]) %}{% for k in restaurados %}{% set ns.l
+        = ns.l + [nombres.get(k, k)] %}{% endfor %}{{ ns.l | join('', '') }}'
+      lista_fallo: '{% set ns = namespace(l=[]) %}{% for k in fallidos %}{% set ns.l
+        = ns.l + [nombres.get(k, k)] %}{% endfor %}{{ ns.l | join('', '') }}'
+      consumo_actual: '{{ states(''sensor.red_total'') | float(0) | round(0) | int
+        }}'
+  - action: notify.mobile_app_iphone_de_rogelio_ruiz_serrano
+    data:
+      title: Consumo energético
+      message: '{% if lista_ok %}Cargas restablecidas: {{ lista_ok }}. {% endif %}
+        {% if lista_fallo %}No se pudieron reconectar: {{ lista_fallo }}. Revísalo
+        manualmente. {% endif %}Consumo actual de red: {{ consumo_actual }} W.'
+  - action: script.jarvis_hablar
+    data:
+      tono: informativo
+      solo_de_dia: true
+      situacion: 'Tras el pico de consumo de antes, Jarvis ha vuelto a conectar de
+        una en una las cargas que había desconectado {%- if lista_ok %}: {{ lista_ok
+        }}{% endif %}. {% if lista_fallo %}No ha podido reconectar {{ lista_fallo
+        }}, que habrá que revisar a mano. {% endif %} El consumo de la red es ahora
+        de {{ consumo_actual }} vatios, dentro del límite.'
+      fallback: '{% if lista_fallo %}He restablecido las cargas, pero no he podido
+        reconectar {{ lista_fallo }}.{% else %}He restablecido todas las cargas desconectadas.
+        El consumo de la red está de nuevo bajo control.{% endif %}'
   mode: single
   max_exceeded: silent
   variables:
