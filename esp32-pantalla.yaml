@@ -2,10 +2,11 @@ substitutions:
   name: tianpower-bms-ble
   bms0: "${name} device0"
   bms1: "${name} device1"
-  device_description: "Monitor two Tianpower Battery Management Systems via BLE"
-  external_components_source: github://syssi/esphome-tianpower-bms@main
+  neey2: "neey balancer 2"
+  device_description: "Monitor two Tianpower BMS and NEEY balancers via BLE"
   bms0_mac_address: !secret bms0_mac_address
   bms1_mac_address: !secret bms1_mac_address
+  neey2_mac_address: "78:21:02:06:39:33"
 
 esphome:
   name: esp32-pantalla
@@ -20,8 +21,13 @@ esp32:
   framework:
     type: esp-idf
 
+# Dos repositorios: cada uno aporta solo el componente que necesitamos
 external_components:
-  - source: ${external_components_source}
+  - source: github://syssi/esphome-tianpower-bms@main
+    components: [tianpower_bms_ble]
+    refresh: 0s
+  - source: github://syssi/esphome-jk-bms@main
+    components: [heltec_balancer_ble]
     refresh: 0s
 
 wifi:
@@ -35,31 +41,29 @@ ota:
       then:
         - switch.turn_off: ble_client_switch0
         - switch.turn_off: ble_client_switch1
+        - switch.turn_off: ble_client_switch_neey2
         - logger.log: "BLE suspendido para OTA"
 
 logger:
   level: DEBUG
 
-# If you don't use Home Assistant please remove this `api` section and uncomment the `mqtt` component!
 api:
   encryption:
     key: "C4kbSQLtqEh2JkOka0HEx9brtcCgMLj0nkZ5EvCO49w="
-
-# mqtt:
-#   broker: !secret mqtt_host
-#   username: !secret mqtt_username
-#   password: !secret mqtt_password
-#   id: mqtt_client
 
 esp32_ble_tracker:
   scan_parameters:
     active: false
 
+# 3 conexiones BLE simultáneas: bms0, bms1 y neey2.
+# Al añadir el neey1 serán 4 -> ver comentario al final del fichero.
 ble_client:
   - mac_address: ${bms0_mac_address}
     id: client0
   - mac_address: ${bms1_mac_address}
     id: client1
+  - mac_address: ${neey2_mac_address}
+    id: client_neey2
 
 tianpower_bms_ble:
   - ble_client_id: client0
@@ -68,6 +72,11 @@ tianpower_bms_ble:
   - ble_client_id: client1
     id: bms1
     update_interval: 10s
+
+heltec_balancer_ble:
+  - ble_client_id: client_neey2
+    id: neey2
+    throttle: 5s
 
 binary_sensor:
   - platform: tianpower_bms_ble
@@ -159,6 +168,40 @@ binary_sensor:
       name: "${bms1} cell 15 balancing"
     cell_balancing_16:
       name: "${bms1} cell 16 balancing"
+
+  - platform: heltec_balancer_ble
+    heltec_balancer_ble_id: neey2
+    balancing:
+      name: "${neey2} balancing"
+    online_status:
+      name: "${neey2} online status"
+
+button:
+  - platform: heltec_balancer_ble
+    heltec_balancer_ble_id: neey2
+    retrieve_settings:
+      name: "${neey2} retrieve settings"
+      id: neey2_retrieve_settings
+    retrieve_device_info:
+      name: "${neey2} retrieve device info"
+    retrieve_factory_defaults:
+      name: "${neey2} retrieve factory defaults"
+
+number:
+  - platform: heltec_balancer_ble
+    heltec_balancer_ble_id: neey2
+    cell_count:
+      name: "${neey2} cell count"
+    balance_trigger_voltage:
+      name: "${neey2} balance trigger voltage"
+    max_balance_current:
+      name: "${neey2} max balance current"
+    balance_sleep_voltage:
+      name: "${neey2} balance sleep voltage"
+    balance_start_voltage:
+      name: "${neey2} balance start voltage"
+    nominal_battery_capacity:
+      name: "${neey2} nominal battery capacity"
 
 sensor:
   - platform: tianpower_bms_ble
@@ -347,6 +390,105 @@ sensor:
     balancing_bitmask:
       name: "${bms1} balancing bitmask"
 
+  - platform: heltec_balancer_ble
+    heltec_balancer_ble_id: neey2
+    min_cell_voltage:
+      name: "${neey2} min cell voltage"
+    max_cell_voltage:
+      name: "${neey2} max cell voltage"
+    min_voltage_cell:
+      name: "${neey2} min voltage cell"
+    max_voltage_cell:
+      name: "${neey2} max voltage cell"
+    delta_cell_voltage:
+      name: "${neey2} delta cell voltage"
+    average_cell_voltage:
+      name: "${neey2} average cell voltage"
+    total_voltage:
+      name: "${neey2} total voltage"
+    temperature_sensor_1:
+      name: "${neey2} temperature 1"
+    temperature_sensor_2:
+      name: "${neey2} temperature 2"
+    total_runtime:
+      name: "${neey2} total runtime"
+    balancing_current:
+      name: "${neey2} balancing current"
+    cell_detection_failed_bitmask:
+      name: "${neey2} cell detection failed bitmask"
+    cell_overvoltage_bitmask:
+      name: "${neey2} cell overvoltage bitmask"
+    cell_undervoltage_bitmask:
+      name: "${neey2} cell undervoltage bitmask"
+    cell_polarity_error_bitmask:
+      name: "${neey2} cell polarity error bitmask"
+    cell_excessive_line_resistance_bitmask:
+      name: "${neey2} cell excessive line resistance bitmask"
+    cell_voltage_1:
+      name: "${neey2} cell voltage 1"
+    cell_voltage_2:
+      name: "${neey2} cell voltage 2"
+    cell_voltage_3:
+      name: "${neey2} cell voltage 3"
+    cell_voltage_4:
+      name: "${neey2} cell voltage 4"
+    cell_voltage_5:
+      name: "${neey2} cell voltage 5"
+    cell_voltage_6:
+      name: "${neey2} cell voltage 6"
+    cell_voltage_7:
+      name: "${neey2} cell voltage 7"
+    cell_voltage_8:
+      name: "${neey2} cell voltage 8"
+    cell_voltage_9:
+      name: "${neey2} cell voltage 9"
+    cell_voltage_10:
+      name: "${neey2} cell voltage 10"
+    cell_voltage_11:
+      name: "${neey2} cell voltage 11"
+    cell_voltage_12:
+      name: "${neey2} cell voltage 12"
+    cell_voltage_13:
+      name: "${neey2} cell voltage 13"
+    cell_voltage_14:
+      name: "${neey2} cell voltage 14"
+    cell_voltage_15:
+      name: "${neey2} cell voltage 15"
+    cell_voltage_16:
+      name: "${neey2} cell voltage 16"
+    cell_resistance_1:
+      name: "${neey2} cell resistance 1"
+    cell_resistance_2:
+      name: "${neey2} cell resistance 2"
+    cell_resistance_3:
+      name: "${neey2} cell resistance 3"
+    cell_resistance_4:
+      name: "${neey2} cell resistance 4"
+    cell_resistance_5:
+      name: "${neey2} cell resistance 5"
+    cell_resistance_6:
+      name: "${neey2} cell resistance 6"
+    cell_resistance_7:
+      name: "${neey2} cell resistance 7"
+    cell_resistance_8:
+      name: "${neey2} cell resistance 8"
+    cell_resistance_9:
+      name: "${neey2} cell resistance 9"
+    cell_resistance_10:
+      name: "${neey2} cell resistance 10"
+    cell_resistance_11:
+      name: "${neey2} cell resistance 11"
+    cell_resistance_12:
+      name: "${neey2} cell resistance 12"
+    cell_resistance_13:
+      name: "${neey2} cell resistance 13"
+    cell_resistance_14:
+      name: "${neey2} cell resistance 14"
+    cell_resistance_15:
+      name: "${neey2} cell resistance 15"
+    cell_resistance_16:
+      name: "${neey2} cell resistance 16"
+
 switch:
   - platform: ble_client
     ble_client_id: client0
@@ -357,6 +499,16 @@ switch:
     ble_client_id: client1
     name: "${bms1} enable bluetooth connection"
     id: ble_client_switch1
+
+  - platform: ble_client
+    ble_client_id: client_neey2
+    name: "${neey2} enable bluetooth connection"
+    id: ble_client_switch_neey2
+
+  - platform: heltec_balancer_ble
+    heltec_balancer_ble_id: neey2
+    balancer:
+      name: "${neey2} balancer"
 
 text_sensor:
   - platform: tianpower_bms_ble
@@ -388,3 +540,32 @@ text_sensor:
       name: "${bms1} temperature protection"
     errors:
       name: "${bms1} errors"
+
+  - platform: heltec_balancer_ble
+    heltec_balancer_ble_id: neey2
+    operation_status:
+      name: "${neey2} operation status"
+    total_runtime_formatted:
+      name: "${neey2} total runtime formatted"
+    buzzer_mode:
+      name: "${neey2} buzzer mode"
+    battery_type:
+      name: "${neey2} battery type"
+
+interval:
+  - interval: 30min
+    then:
+      - button.press: neey2_retrieve_settings
+
+# ---------------------------------------------------------------------------
+# Para añadir el NEEY 1 más adelante:
+#  1. Substitutions: neey1: "neey balancer 1" y neey1_mac_address: "XX:XX:..."
+#  2. ble_client: añade client_neey1 con ${neey1_mac_address}
+#  3. heltec_balancer_ble: añade id: neey1 con ble_client_id: client_neey1
+#  4. Duplica todos los bloques "platform: heltec_balancer_ble" cambiando
+#     neey2 -> neey1 (ids y nombres), su switch ble_client y la línea en ota/on_begin
+#  5. Serán 4 conexiones BLE: por defecto ESPHome permite 3. Añade:
+#       esp32_ble:
+#         max_connections: 4
+#     (requiere una versión reciente de ESPHome; si no lo admite, avísame)
+# ---------------------------------------------------------------------------
