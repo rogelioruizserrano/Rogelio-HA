@@ -6,7 +6,7 @@ substitutions:
   device_description: "Monitor two Tianpower BMS and NEEY balancers via BLE"
   bms0_mac_address: !secret bms0_mac_address
   bms1_mac_address: !secret bms1_mac_address
-  neey2_mac_address: "78:21:02:06:39:33"
+  neey2_mac_address: "33:39:06:02:21:78"
 
 esphome:
   name: esp32-pantalla
@@ -53,18 +53,7 @@ api:
 
 esp32_ble_tracker:
   scan_parameters:
-    active: true          # necesario para recibir el nombre del dispositivo
-  on_ble_advertise:
-    then:
-      - lambda: |-
-          std::string n = x.get_name();
-          if (n.rfind("GW-", 0) == 0) {
-            ESP_LOGI("scan", ">>> NEEY encontrado: %s  MAC: %s  RSSI: %d",
-                     n.c_str(), x.address_str().c_str(), x.get_rssi());
-          } else if (!n.empty()) {
-            ESP_LOGD("scan", "%s  MAC: %s  RSSI: %d",
-                     n.c_str(), x.address_str().c_str(), x.get_rssi());
-          }
+    active: false
 
 # 3 conexiones BLE simultáneas: bms0, bms1 y neey2.
 # Al añadir el neey1 serán 4 -> ver comentario al final del fichero.
