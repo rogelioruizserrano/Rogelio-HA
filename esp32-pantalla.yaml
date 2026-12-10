@@ -53,7 +53,18 @@ api:
 
 esp32_ble_tracker:
   scan_parameters:
-    active: false
+    active: true          # necesario para recibir el nombre del dispositivo
+  on_ble_advertise:
+    then:
+      - lambda: |-
+          std::string n = x.get_name();
+          if (n.rfind("GW-", 0) == 0) {
+            ESP_LOGI("scan", ">>> NEEY encontrado: %s  MAC: %s  RSSI: %d",
+                     n.c_str(), x.address_str().c_str(), x.get_rssi());
+          } else if (!n.empty()) {
+            ESP_LOGD("scan", "%s  MAC: %s  RSSI: %d",
+                     n.c_str(), x.address_str().c_str(), x.get_rssi());
+          }
 
 # 3 conexiones BLE simultáneas: bms0, bms1 y neey2.
 # Al añadir el neey1 serán 4 -> ver comentario al final del fichero.
