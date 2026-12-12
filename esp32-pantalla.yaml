@@ -55,6 +55,9 @@ esp32_ble_tracker:
   scan_parameters:
     active: false
 
+esp32_ble:
+  max_connections: 4
+
 # 3 conexiones BLE simultáneas: bms0, bms1 y neey2.
 # Al añadir el neey1 serán 4 -> ver comentario al final del fichero.
 ble_client:
