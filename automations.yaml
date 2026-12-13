@@ -5004,3 +5004,51 @@
           entity_id: light.entradita_arbol_de_navidad
   mode: queued
   max: 5
+- id: '1797081040841'
+  alias: Videoportero - captura al llamar
+  triggers:
+  - trigger: state
+    entity_id: event.calle_embedded_net_vis_ring
+    not_from: unavailable
+    not_to: unavailable
+  actions:
+  - variables:
+      ts: '{{ now().strftime(''%Y-%m-%d_%H-%M-%S'') }}'
+      carpeta: /media/videoportero
+  - delay: 00:00:01
+  - parallel:
+    - action: camera.snapshot
+      target:
+        entity_id: camera.calle_calle
+      data:
+        filename: '{{ carpeta }}/{{ ts }}_calle.jpg'
+    - action: camera.snapshot
+      target:
+        entity_id: camera.calle_escalera
+      data:
+        filename: '{{ carpeta }}/{{ ts }}_escalera.jpg'
+    - action: camera.snapshot
+      target:
+        entity_id: camera.camara_pasillo
+      data:
+        filename: '{{ carpeta }}/{{ ts }}_pasillo.jpg'
+    - action: camera.snapshot
+      target:
+        entity_id: camera.calle_calle
+      data:
+        filename: /config/www/videoportero/ultima.jpg
+  - action: logbook.log
+    data:
+      name: Videoportero
+      message: Han llamado ({{ now().strftime('%d/%m/%Y %H:%M:%S') }})
+      entity_id: event.calle_embedded_net_vis_ring
+  - action: notify.mobile_app_iphone_de_rogelio_ruiz_serrano
+    data:
+      title: "\U0001F514 Llaman al videoportero"
+      message: '{{ now().strftime(''%d/%m/%Y a las %H:%M:%S'') }}'
+      data:
+        image: /media/local/videoportero/{{ ts }}_calle.jpg
+        tag: videoportero
+        clickAction: /media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Fmedia%2Fvideoportero
+        url: /media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Fmedia%2Fvideoportero
+  mode: queued
