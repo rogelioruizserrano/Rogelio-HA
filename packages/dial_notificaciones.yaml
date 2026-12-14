@@ -243,7 +243,7 @@ automation:
       # O2 · Lavavajillas terminado (Home Connect)
       - trigger: template
         id: O2
-        value_template: "{{ 'finished' in states('sensor.lavavajillas_estado_de_operacion') | lower }}"
+        value_template: "{{ 'finished' in states('sensor.cocina_lavavajillas_operation_state') | lower }}"
       # O3 · Carga Tesla completada: el SOC deja de subir 20 min estando enchufado
       - trigger: state
         id: O3

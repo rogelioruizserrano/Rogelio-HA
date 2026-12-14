@@ -138,7 +138,7 @@
       entity_id:
       - switch.lavavajillas
       - switch.secadora
-      - switch.shelly1pmg4_e4b063679ed8
+      - switch.lavadora
     action: switch.turn_on
   mode: single
 - id: '1683498603492'
@@ -428,16 +428,16 @@
       rad_cocina: switch.enchufe_radiador_00_00_00_cocina_interior
       rad_salita: switch.radiador_salita
       lavavajillas: switch.lavavajillas
-      lavadora: switch.lavadora_sonoff_pow_relay
-      secadora: switch.secadora_switch_0
+      lavadora: switch.lavadora
+      secadora: switch.secadora
     medidores:
       aa: sensor.aire_acondicionado_power
       termo: sensor.switch_termo_100l_00_00_00_cuartillo_azotea_interior_power
       rad_cocina: sensor.radiador_cocina_power
       rad_salita: sensor.radiador_salita_power
       lavavajillas: sensor.lavavajillas_power
-      lavadora: sensor.lavadora_sonoff_pow_power
-      secadora: sensor.secadora_switch_0_power
+      lavadora: sensor.lavadora_power
+      secadora: sensor.secadora_power
     nombres:
       aa: el aire acondicionado
       termo: el termo
@@ -1572,7 +1572,7 @@
       - metadata: {}
         data: {}
         target:
-          entity_id: switch.shelly1pmg4_e4b063679ed8
+          entity_id: switch.lavadora
         action: switch.turn_off
   - choose:
     - conditions:
@@ -2407,6 +2407,7 @@
         continue_on_error: true
         target:
           entity_id: '{{ desconectables + siempre_encendidos }}'
+        data: {}
       - action: script.turn_on
         target:
           entity_id: script.inversor_aviso_de_red
@@ -2449,7 +2450,7 @@
               - switch.secadora
               - switch.lavavajillas
               - switch.secatoallas
-              - switch.shelly1pmg4_e4b063679ed8
+              - switch.lavadora
               - switch.airfryer
       - action: script.turn_on
         target:
@@ -2486,11 +2487,11 @@
     - switch.rele_aire_acondicionado
     desconectables:
     - switch.radiador_salita
-    - switch.enchufe_radiador_00_00_00_cocina_interior
+    - switch.radiador_cocina
     - switch.secadora
     - switch.lavavajillas
     - switch.secatoallas
-    - switch.shelly1pmg4_e4b063679ed8
+    - switch.lavadora
     - switch.airfryer
 - id: '1732734535017'
   alias: Shelly button
@@ -2698,8 +2699,8 @@
       - switch.activa_pwm_termo_50l
       - switch.activa_pwm_termo_100l
       - switch.secadora
-      - switch.shelly1pmg4_e4b063679ed8
       - switch.radiador_cocina
+      - switch.lavadora
   - action: climate.turn_off
     metadata: {}
     data: {}
@@ -2769,7 +2770,7 @@
       state:
       - 'off'
     - condition: state
-      entity_id: switch.shelly1pmg4_e4b063679ed8
+      entity_id: switch.lavadora
       state:
       - 'off'
   actions:
@@ -2782,7 +2783,7 @@
       - switch.activa_pwm_termo_50l
       - switch.activa_pwm_termo_100l
       - switch.secadora
-      - switch.shelly1pmg4_e4b063679ed8
+      - switch.lavadora
   mode: single
 - id: '1737488224056'
   alias: Apagado automatico fuera de casa
@@ -4529,11 +4530,11 @@
     cargas:
       aa: climate.casa
       termo: switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
-      rad_cocina: switch.enchufe_radiador_00_00_00_cocina_interior
+      rad_cocina: switch.radiador_cocina
       rad_salita: switch.radiador_salita
       lavavajillas: switch.lavavajillas
-      lavadora: switch.lavadora_sonoff_pow_relay
-      secadora: switch.secadora_switch_0
+      lavadora: switch.lavadora
+      secadora: switch.secadora
     nombres:
       aa: el aire acondicionado
       termo: el termo
@@ -5052,3 +5053,62 @@
         clickAction: /media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Fmedia%2Fvideoportero
         url: /media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Fmedia%2Fvideoportero
   mode: queued
+- id: '1797175925953'
+  alias: Aviso termo apagado más de 1 hora
+  description: Notifica si el termo de 100 L lleva más de una hora apagado
+  triggers:
+  - trigger: state
+    entity_id: switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
+    to: 'off'
+    for:
+      hours: 1
+    id: apagado
+  - trigger: homeassistant
+    event: start
+    id: arranque
+  - trigger: state
+    entity_id: switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
+    to: 'on'
+    id: encendido
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - apagado
+        - arranque
+      - condition: state
+        entity_id: switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
+        state: 'off'
+        for:
+          hours: 1
+      sequence:
+      - action: persistent_notification.create
+        data:
+          notification_id: termo_apagado
+          title: "\U0001F6BF Termo apagado"
+          message: El termo de 100 L lleva apagado desde las {{ as_local(states.switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior.last_changed).strftime('%H:%M')
+            }}.
+      - action: notify.mobile_app_iphone_de_rogelio_ruiz_serrano
+        data:
+          title: "\U0001F6BF Termo apagado"
+          message: El termo de 100 L lleva más de una hora apagado.
+          data:
+            tag: termo_apagado
+            push:
+              interruption-level: critical
+              sound:
+                name: default
+                critical: 1
+                volume: 0.8
+    - conditions:
+      - condition: trigger
+        id: encendido
+      sequence:
+      - action: notify.mobile_app_iphone_de_rogelio_ruiz_serrano
+        data:
+          message: clear_notification
+          data:
+            tag: termo_apagado
+  mode: single

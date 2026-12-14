@@ -15,22 +15,22 @@ excedentes_anual:
   cycle: yearly
   unique_id: excedentes_kwh_yearly
 
-red_hora:
-  source: sensor.consumo_de_la_red
-  cycle: hourly
-  unique_id: consumo_de_la_red_hourly
-red_diario:
-  source: sensor.consumo_de_la_red
-  cycle: daily
-  unique_id: consumo_de_la_red_daily
-red_mensual:
-  source: sensor.consumo_de_la_red
-  cycle: monthly
-  unique_id: consumo_de_la_red_monthly
-red_anual:
-  source: sensor.consumo_de_la_red
-  cycle: yearly
-  unique_id: consumo_de_la_red_yearly
+#red_hora:
+#  source: sensor.consumo_de_la_red
+#  cycle: hourly
+#  unique_id: consumo_de_la_red_hourly
+#red_diario:
+#  source: sensor.consumo_de_la_red
+#  cycle: daily
+#  unique_id: consumo_de_la_red_daily
+#red_mensual:
+#  source: sensor.consumo_de_la_red
+#  cycle: monthly
+#  unique_id: consumo_de_la_red_monthly
+#red_anual:
+#  source: sensor.consumo_de_la_red
+#  cycle: yearly
+#  unique_id: consumo_de_la_red_yearly
 
 bateria_carga_diario:
   source: sensor.bateria_carga_kwh

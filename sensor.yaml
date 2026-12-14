@@ -44,12 +44,12 @@
 # Filtros — suavizado y medias móviles
 # -----------------------------------------------------------------------------
 
-- platform: filter
-  name: "Consumo no medible filtrado"
-  entity_id: sensor.consumo_no_medible
-  filters:
-    - filter: time_simple_moving_average
-      window_size: "00:01"
+#- platform: filter
+#  name: "Consumo no medible filtrado"
+#  entity_id: sensor.consumo_no_medible
+#  filters:
+#    - filter: time_simple_moving_average
+#      window_size: "00:01"
 
 - platform: filter
   name: Consumo red suavizado
