@@ -179,6 +179,13 @@ binary_sensor:
       name: "${bms1} cell 16 balancing"
 
   - platform: heltec_balancer_ble
+    heltec_balancer_ble_id: neey1
+    balancing:
+      name: "${neey1} balancing"
+    online_status:
+      name: "${neey1} online status"
+      
+  - platform: heltec_balancer_ble
     heltec_balancer_ble_id: neey2
     balancing:
       name: "${neey2} balancing"
