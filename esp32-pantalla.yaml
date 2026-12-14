@@ -51,8 +51,7 @@ logger:
 
 api:
   encryption:
-    key: "C4kbSQLtqEh2JkOka0HEx9brtcCgMLj0nkZ5EvCO49w="
-
+    key: !secret esp32_pantalla__encryption_key
 esp32_ble_tracker:
   scan_parameters:
     active: false
