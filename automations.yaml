@@ -425,7 +425,7 @@
     cargas:
       aa: climate.casa
       termo: switch.switch_termo_100l_00_00_00_cuartillo_azotea_interior
-      rad_cocina: switch.enchufe_radiador_00_00_00_cocina_interior
+      rad_cocina: switch.radiador_cocina
       rad_salita: switch.radiador_salita
       lavavajillas: switch.lavavajillas
       lavadora: switch.lavadora
@@ -5111,4 +5111,36 @@
           message: clear_notification
           data:
             tag: termo_apagado
+  mode: single
+- id: '1797711537709'
+  alias: Persona quieta en puerta principal
+  description: Avisa con foto si una persona permanece quieta en el pasillo de la
+    puerta principal
+  triggers:
+  - trigger: template
+    value_template: "{{ states('sensor.puerta_principal_pasillo_person_count') | int(0)
+      > 0\n   and states('sensor.puerta_principal_pasillo_person_active_count') |
+      int(0) == 0 }}\n"
+    for:
+      seconds: 30
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.puerta_principal_pasillo_person_occupancy
+    state: 'on'
+  actions:
+  - action: notify.mobile_app_iphone_de_rogelio_ruiz_serrano
+    data:
+      title: "\U0001F6AA Persona en la puerta"
+      message: 'Hay una persona quieta en la puerta principal desde hace más de 30
+        segundos ({{ now().strftime(''%H:%M'') }}).
+
+        '
+      data:
+        image: /api/camera_proxy/camera.calle_calle
+        entity_id: camera.calle_calle
+        url: /lovelace/0
+        push:
+          interruption-level: time-sensitive
+  - delay:
+      minutes: 5
   mode: single
