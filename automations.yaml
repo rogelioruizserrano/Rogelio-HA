@@ -2306,53 +2306,30 @@
   mode: single
 - id: '1730243668048'
   alias: Pulsador sensor temperatura baño
-  description: ''
+  description: Alterna el modo invierno de los termos y lo anuncia Jarvis en el baño
   triggers:
-  - device_id: 29061a14814ef4457f8ef086e9197d44
+  - trigger: device
+    device_id: 29061a14814ef4457f8ef086e9197d44
     domain: bthome
     type: button
     subtype: press
-    trigger: device
   conditions: []
   actions:
-  - metadata: {}
-    data: {}
-    action: input_boolean.toggle
+  - action: input_boolean.toggle
     target:
       entity_id: input_boolean.termos_modo_invierno
-  - choose:
-    - conditions:
-      - condition: state
-        entity_id: input_boolean.termos_modo_invierno
-        state: 'on'
-      sequence:
-      - metadata: {}
-        data:
-          cache: false
-          media_player_entity_id: media_player.bano
-          message: Termos en modo invierno activado
-          options:
-            voice: rDkIS117MFsZ9FVeK2Rx
-            model: eleven_turbo_v2_5
-        action: tts.speak
-        target:
-          entity_id: tts.openai_tts_openai_tts_gpt_40_mini
-    - conditions:
-      - condition: state
-        entity_id: input_boolean.termos_modo_invierno
-        state: 'off'
-      sequence:
-      - metadata: {}
-        data:
-          cache: false
-          media_player_entity_id: media_player.bano
-          message: Termos en modo invierno desactivado
-          options:
-            voice: rDkIS117MFsZ9FVeK2Rx
-            model: eleven_turbo_v2_5
-        action: tts.speak
-        target:
-          entity_id: tts.openai_tts_openai_tts_gpt_40_mini
+  - variables:
+      estado: '{{ ''activado'' if is_state(''input_boolean.termos_modo_invierno'',
+        ''on'') else ''desactivado'' }}'
+  - action: script.jarvis_hablar
+    data:
+      tono: informativo
+      solo_de_dia: false
+      altavoces:
+      - media_player.bano
+      situacion: Acaban de pulsar el botón del baño y el modo invierno de los termos
+        ha quedado {{ estado }}. Confírmalo en una frase muy corta.
+      fallback: Termos en modo invierno {{ estado }}.
   mode: single
 - id: '1731886595056'
   alias: Purga
