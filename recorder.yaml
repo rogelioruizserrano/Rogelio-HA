@@ -135,6 +135,8 @@ include:
     - sensor.esp32_pantalla_tianpower_bms_ble_device1_delta_cell_voltage
     - sensor.esp32_pantalla_tianpower_bms_ble_device1_total_voltage
     - sensor.bateria_basen_charge
+    - sensor.azotea_bms_baterias_neey_balancer_1_delta_cell_voltage
+    - sensor.azotea_bms_baterias_neey_balancer_2_delta_cell_voltage
 
     # ===== Inversor / Cerbo GX =====
     - number.gx_device_ess_max_charge_current
