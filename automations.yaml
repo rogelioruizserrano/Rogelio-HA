@@ -156,13 +156,13 @@
         entity_id: binary_sensor.pulsadores_dormitorio_rakel_lamparita_salita_input
         state: 'on'
       sequence:
-      - data:
-          transition: 1
-          kelvin: 4200
-          brightness_pct: 100
+      - action: light.turn_on
         target:
           entity_id: light.yeelight_lamparita_salita
-        action: light.turn_on
+        data:
+          transition: 1
+          color_temp_kelvin: 4200
+          brightness_pct: 100
     - conditions:
       - condition: state
         entity_id: binary_sensor.pulsadores_dormitorio_rakel_lamparita_salita_input
@@ -505,12 +505,10 @@
   mode: single
 - id: '1696677935035'
   alias: Bateria baja detector de humo taller
-  description: ''
+  description: Avisa por móvil cuando el detector indica batería baja.
   triggers:
   - trigger: state
-    entity_id:
-    - binary_sensor.humo_taller_battery_low
-    attribute: battery_low
+    entity_id: binary_sensor.humo_taller_battery_low
     to: 'on'
   conditions: []
   actions:
@@ -520,54 +518,60 @@
   mode: single
 - id: '1696678119328'
   alias: Deteccion de humo de taller ON
-  description: ''
+  description: Avisa por móvil, luz roja y voz (Jarvis) al detectar humo en el taller.
   triggers:
-  - entity_id:
-    - binary_sensor.humo_taller_smoke
-    attribute: smoke
+  - trigger: state
+    entity_id: binary_sensor.humo_taller_smoke
     to: 'on'
-    trigger: state
   conditions: []
   actions:
-  - data:
-      cache: false
-      entity_id: media_player.google_nest_hub_cocina
+  - action: notify.notify
+    continue_on_error: true
+    data:
+      title: HUMO EN EL TALLER
       message: Se detecta humo en el taller
-      language: es
-    action: tts.google_say
-  - data:
-      message: Se detecta humo en el taller
-    action: notify.notify
-  - data:
+  - action: light.turn_on
+    continue_on_error: true
+    target:
+      entity_id: light.shellyplusrgbwpm_30c922570a00
+    data:
       brightness_pct: 100
       flash: short
       rgb_color:
       - 255
       - 0
       - 0
+  - action: script.turn_on
     target:
-      entity_id:
-      - light.shellyplusrgbwpm_30c922570a00
-    action: light.turn_on
+      entity_id: script.jarvis_hablar
+    data:
+      variables:
+        tono: urgente
+        solo_de_dia: false
+        generar: false
+        altavoces:
+        - media_player.hilo_musical
+        - media_player.dormitorio
+        - media_player.google_nest_hub_cocina
+        fallback: Se detecta humo en el taller. Compruébelo de inmediato.
   mode: single
 - id: '1696678298270'
   alias: Deteccion de humo de taller OFF
-  description: ''
+  description: Avisa y apaga la luz roja cuando deja de detectarse humo.
   triggers:
-  - entity_id:
-    - binary_sensor.humo_taller_smoke
-    attribute: smoke
+  - trigger: state
+    entity_id: binary_sensor.humo_taller_smoke
+    from: 'on'
     to: 'off'
-    trigger: state
   conditions: []
   actions:
-  - data:
+  - action: notify.notify
+    continue_on_error: true
+    data:
       message: Se ha dejado de detectar humo en el taller
-    action: notify.notify
-  - data: {}
+  - action: light.turn_off
     target:
       entity_id: light.shellyplusrgbwpm_30c922570a00
-    action: light.turn_off
   mode: single
 - id: '1696678785854'
   alias: Densidad de humo en taller
@@ -1225,9 +1229,9 @@
   alias: TV Rakel - luz cabecero
   description: ''
   triggers:
-  - entity_id:
+  - trigger: state
+    entity_id:
     - media_player.tv_dormitorio_de_rakel
-    trigger: state
   conditions: []
   actions:
   - choose:
@@ -1236,9 +1240,9 @@
         conditions:
         - condition: state
           entity_id: media_player.tv_dormitorio_de_rakel
+          attribute: app_id
           state:
           - RN1MCdNq8t.Netflix
-          attribute: app_id
         - condition: state
           entity_id: media_player.tv_dormitorio_de_rakel
           attribute: source
@@ -1249,7 +1253,8 @@
           state:
           - 9Ur5IzDKqV.TizenYouTube
       sequence:
-      - target:
+      - action: light.turn_on
+        target:
           entity_id: light.wled
         data:
           transition: 0.5
@@ -1258,19 +1263,18 @@
           - 5
           - 5
           effect: Android
-        action: light.turn_on
       - delay:
           hours: 0
           minutes: 0
           seconds: 5
           milliseconds: 0
-      - data:
-          kelvin: 4200
-          brightness_pct: 100
-          effect: solid
+      - action: light.turn_on
         target:
           entity_id: light.wled
-        action: light.turn_on
+        data:
+          color_temp_kelvin: 4200
+          brightness_pct: 100
+          effect: solid
     - conditions:
       - condition: state
         entity_id: media_player.tv_dormitorio_de_rakel
@@ -1278,7 +1282,8 @@
         state:
         - kIciSQlYEM.plex
       sequence:
-      - target:
+      - action: light.turn_on
+        target:
           entity_id: light.wled
         data:
           transition: 0.5
@@ -1287,19 +1292,18 @@
           - 151
           - 5
           effect: Android
-        action: light.turn_on
       - delay:
           hours: 0
           minutes: 0
           seconds: 5
           milliseconds: 0
-      - data:
-          kelvin: 4200
-          brightness_pct: 100
-          effect: solid
+      - action: light.turn_on
         target:
           entity_id: light.wled
-        action: light.turn_on
+        data:
+          color_temp_kelvin: 4200
+          brightness_pct: 100
+          effect: solid
     - conditions:
       - condition: or
         conditions:
@@ -1314,7 +1318,8 @@
           state:
           - org.tizen.primevideo
       sequence:
-      - target:
+      - action: light.turn_on
+        target:
           entity_id: light.wled
         data:
           transition: 0.5
@@ -1323,19 +1328,18 @@
           - 13
           - 255
           effect: Android
-        action: light.turn_on
       - delay:
           hours: 0
           minutes: 0
           seconds: 5
           milliseconds: 0
-      - data:
-          kelvin: 4200
-          brightness_pct: 100
-          effect: solid
+      - action: light.turn_on
         target:
           entity_id: light.wled
-        action: light.turn_on
+        data:
+          color_temp_kelvin: 4200
+          brightness_pct: 100
+          effect: solid
   mode: single
 - id: '1716990610355'
   alias: Bloquear puerta despues de 21:30
