@@ -5125,3 +5125,26 @@
   - delay:
       minutes: 5
   mode: single
+- id: '1798719650833'
+  alias: Actualizar HA Appliance Card automáticamente
+  description: Instala la actualización de la tarjeta en cuanto está disponible
+  triggers:
+  - trigger: state
+    entity_id: update.ha_appliance_card_update
+    to: 'on'
+    for:
+      minutes: 5
+  - trigger: time
+    at: 04:30:00
+  conditions:
+  - condition: state
+    entity_id: update.ha_appliance_card_update
+    state: 'on'
+  - condition: template
+    value_template: '{{ not state_attr(''update.ha_appliance_card_update'', ''in_progress'')
+      }}'
+  actions:
+  - action: update.install
+    target:
+      entity_id: update.ha_appliance_card_update
+  mode: single
